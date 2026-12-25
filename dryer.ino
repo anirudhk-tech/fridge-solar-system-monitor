@@ -10,19 +10,21 @@ float minutesUntil(float targetW) {
   if (!fetchSite("calendar_history?kind=power&period=day&time_zone=America%2FChicago", doc))
     return -1;
 
-  JsonArray series = doc["response"]["time_series"];
-  int n = series.size();
-  if (n < 2) return -1;
+  JsonArray s = doc["response"]["time_series"];
+  int end = (int)s.size() - 1;
+  if (end < 12) return -1;
 
-  float w1 = series[n - 2]["solar_power"];
-  float w2 = series[n - 1]["solar_power"];
-  int dt = minuteOfDay(series[n - 1]["timestamp"] | "") -
-           minuteOfDay(series[n - 2]["timestamp"] | "");
-  Serial.printf("n=%d w1=%.0f w2=%.0f dt=%d target=%.0f\n", n, w1, w2, dt, targetW);
-  if (dt <= 0 || w1 == w2) return -1;
+  float older = 0, recent = 0;
+  for (int i = 0; i < 6; i++) {
+    older  += s[end - 12 + i]["solar_power"].as<float>() / 6;
+    recent += s[end - 6 + i]["solar_power"].as<float>() / 6;
+  }
 
-  float minutes = (targetW - w2) / ((w2 - w1) / dt);
-  return minutes >= 0 ? minutes : -1;
+  float rate = (recent - older) / 30;
+  if (rate <= 0) return -1;
+
+  float minutes = (targetW - recent) / rate;
+  return max(minutes, 0.0f);
 }
 
 void printRunTime(float minutesFromNow) {
