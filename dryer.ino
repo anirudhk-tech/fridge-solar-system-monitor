@@ -18,6 +18,7 @@ float minutesUntil(float targetW) {
   float w2 = series[n - 1]["solar_power"];
   int dt = minuteOfDay(series[n - 1]["timestamp"] | "") -
            minuteOfDay(series[n - 2]["timestamp"] | "");
+  Serial.printf("n=%d w1=%.0f w2=%.0f dt=%d target=%.0f\n", n, w1, w2, dt, targetW);
   if (dt <= 0 || w1 == w2) return -1;
 
   float minutes = (targetW - w2) / ((w2 - w1) / dt);
