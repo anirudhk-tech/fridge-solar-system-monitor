@@ -12,7 +12,7 @@ void connect() {
     d.setTextSize(2);
     M5Cardputer.Display.setTextColor(GREEN);
 
-    d.print("Connecting");
+    d.println("Connecting");
 
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -20,7 +20,7 @@ void connect() {
         delay(500);
         d.print(".");
     }
-
+    d.println();
     d.println("Connected!");
     d.println(WiFi.localIP());
 }
