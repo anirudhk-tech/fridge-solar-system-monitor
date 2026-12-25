@@ -1,6 +1,4 @@
-const float DRYER_WATTS = 1000;
 const float WASHING_MACHINE_WATTS = 1000;
-const float RUN_NOW = -2;
 
 int minuteOfDay(const char* timestamp) {
   String s = timestamp;
@@ -29,30 +27,37 @@ float minutesUntil(float targetW) {
   return max(minutes, 0.0f);
 }
 
-float minutesToRun(float solarW, float targetW) {
-  return solarW >= targetW ? RUN_NOW : minutesUntil(targetW);
-}
-
-void showDryerAdvice() {
-  auto& d = M5Cardputer.Display;
+void showWasherAdvice() {
   clearScreen();
 
   JsonDocument doc;
   if (!fetchSite("live_status", doc)) {
-    d.setTextColor(RED);
-    d.println("UNABLE TO READ SOLAR.");
+    showMessage("UNABLE TO", "READ SOLAR.", RED);
     return;
   }
 
   float solarW = doc["response"]["solar_power"];
   float loadW = doc["response"]["load_power"];
-  float washerTargetW = loadW + WASHING_MACHINE_WATTS;
-  float dryerTargetW = washerTargetW + DRYER_WATTS;
+  float targetW = loadW + WASHING_MACHINE_WATTS;
 
-  float washerMinutes = minutesToRun(solarW, washerTargetW);
-  float dryerMinutes = minutesToRun(solarW, dryerTargetW);
+  if (solarW >= targetW) {
+    showRunNow();
+    return;
+  }
 
-  showRow(0, "RUN WASHER", washerMinutes);
-  showRow(68, "RUN DRYER", dryerMinutes);
-  resetTextStyle();
+  float minutes = minutesUntil(targetW);
+  if (minutes < 0) {
+    showMessage("WAIT", "", WHITE);
+    return;
+  }
+
+  struct tm t;
+  if (!getLocalTime(&t)) {
+    showMessage("UNABLE TO", "READ TIME", WHITE);
+    return;
+  }
+
+  time_t eta = time(nullptr) + (time_t)(minutes * 60);
+  localtime_r(&eta, &t);
+  showRunAt(t);
 }

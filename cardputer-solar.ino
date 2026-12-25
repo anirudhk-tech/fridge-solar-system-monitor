@@ -17,7 +17,7 @@ void setup() {
   delay(2000);
   showTokenStatus();
   delay(2000);
-  showDryerAdvice();
+  showWasherAdvice();
 }
 
 void loop() {
@@ -26,6 +26,6 @@ void loop() {
   static unsigned long last = 0;
   if (millis() - last >= REFRESH_MS) {
     last = millis();
-    showDryerAdvice();
+    showWasherAdvice();
   }
 }

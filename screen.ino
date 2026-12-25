@@ -1,12 +1,35 @@
+void resetTextStyle() {
+  auto& d = M5Cardputer.Display;
+  d.setTextDatum(top_left);
+  d.setTextSize(2);
+  d.setTextColor(GREEN);
+}
+
+void drawBattery() {
+  auto& d = M5Cardputer.Display;
+  int level = constrain((int)M5Cardputer.Power.getBatteryLevel(), 0, 100);
+  int left = d.width() - 52;
+
+  d.fillRect(left - 4, 0, 56, 34, BLACK);
+  d.setTextDatum(top_right);
+  d.setTextSize(2);
+  d.setTextColor(WHITE);
+  d.drawString(String(level) + "%", d.width() - 4, 4);
+  d.drawRect(left, 22, 48, 8, WHITE);
+  d.fillRect(left + 2, 24, 44 * level / 100, 4, level > 20 ? GREEN : RED);
+  resetTextStyle();
+}
+
 void clearScreen() {
   M5Cardputer.Display.fillScreen(BLACK);
+  drawBattery();
   M5Cardputer.Display.setCursor(0, 0);
 }
 
 void connectWifi() {
   auto& d = M5Cardputer.Display;
-  clearScreen();
   d.setRotation(1);
+  clearScreen();
   d.setTextSize(2);
   d.setTextColor(WHITE);
   d.println("Connecting");
@@ -35,56 +58,49 @@ void showTokenStatus() {
   }
 }
 
-void resetTextStyle() {
-  auto& d = M5Cardputer.Display;
-  d.setTextDatum(top_left);
-  d.setTextSize(2);
-  d.setTextColor(GREEN);
-}
-
-void showRow(int top, const String& name, float minutes) {
+void showMessage(const char* line1, const char* line2, int color) {
   auto& d = M5Cardputer.Display;
   int x = d.width() / 2;
-  int labelY = top + 12;
-  int valueY = top + 45;
+  clearScreen();
   d.setTextDatum(middle_center);
   d.setTextSize(2);
+  d.setTextColor(color);
+  d.drawString(line1, x, 62);
+  d.drawString(line2, x, 86);
+  resetTextStyle();
+}
 
-  if (minutes == RUN_NOW) {
-    d.fillRect(0, top, d.width(), 67, GREEN);
-    d.setTextColor(BLACK);
-    d.drawString(name, x, labelY);
-    d.setTextSize(5);
-    d.drawString("NOW", x, valueY);
-    return;
-  }
+void showRunNow() {
+  auto& d = M5Cardputer.Display;
+  int x = d.width() / 2;
+  d.fillScreen(GREEN);
+  drawBattery();
+  d.setTextDatum(middle_center);
+  d.setTextColor(BLACK);
+  d.setTextSize(3);
+  d.drawString("RUN WASHER", x, 55);
+  d.setTextSize(7);
+  d.drawString("NOW", x, 100);
+  resetTextStyle();
+}
 
-  d.setTextColor(WHITE);
-  if (minutes < 0) {
-    d.drawString(name, x, labelY);
-    d.setTextSize(5);
-    d.drawString("WAIT", x, valueY);
-    return;
-  }
-
-  d.drawString(name + " AT:", x, labelY);
-  d.setTextColor(YELLOW);
-
-  struct tm t;
-  if (!getLocalTime(&t)) {
-    d.drawString("UNABLE TO READ TIME", x, valueY);
-    return;
-  }
-
-  time_t eta = time(nullptr) + (time_t)(minutes * 60);
-  localtime_r(&eta, &t);
+void showRunAt(const struct tm& t) {
   char clockText[6];
   char amPm[3];
   strftime(clockText, sizeof(clockText), "%I:%M", &t);
   strftime(amPm, sizeof(amPm), "%p", &t);
 
-  d.setTextSize(5);
-  d.drawString(clockText, x - 16, valueY);
+  auto& d = M5Cardputer.Display;
+  int x = d.width() / 2;
+  clearScreen();
+  d.setTextDatum(middle_center);
+  d.setTextColor(WHITE);
   d.setTextSize(2);
-  d.drawString(amPm, x + 79, valueY);
+  d.drawString("RUN WASHER AT:", x, 46);
+  d.setTextColor(YELLOW);
+  d.setTextSize(7);
+  d.drawString(clockText, x, 85);
+  d.setTextSize(2);
+  d.drawString(amPm, x, 124);
+  resetTextStyle();
 }
