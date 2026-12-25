@@ -6,7 +6,7 @@
 #include <Preferences.h>
 #include "secrets.h"
 
-const unsigned long REFRESH_MS = 5UL * 60 * 1000;  // 5 min
+const unsigned long REFRESH_MS = 10UL * 60 * 1000;  // 5 min
 
 void setup() {
   Serial.begin(115200);

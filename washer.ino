@@ -27,19 +27,7 @@ float minutesUntil(float targetW) {
   return max(minutes, 0.0f);
 }
 
-void showWasherAdvice() {
-  clearScreen();
-
-  JsonDocument doc;
-  if (!fetchSite("live_status", doc)) {
-    showMessage("UNABLE TO", "READ SOLAR.", RED);
-    return;
-  }
-
-  float solarW = doc["response"]["solar_power"];
-  float loadW = doc["response"]["load_power"];
-  float targetW = loadW + WASHING_MACHINE_WATTS;
-
+void showWasherStatus(float solarW, float targetW) {
   if (solarW >= targetW) {
     showRunNow();
     return;
@@ -60,4 +48,23 @@ void showWasherAdvice() {
   time_t eta = time(nullptr) + (time_t)(minutes * 60);
   localtime_r(&eta, &t);
   showRunAt(t);
+}
+
+void showWasherAdvice() {
+  clearScreen();
+
+  JsonDocument doc;
+  if (!fetchSite("live_status", doc)) {
+    showMessage("UNABLE TO", "READ SOLAR.", RED);
+    return;
+  }
+
+  float solarW = doc["response"]["solar_power"];
+  float loadW = doc["response"]["load_power"];
+  float powerwallWh = doc["response"]["energy_left"];
+  float targetW = loadW + WASHING_MACHINE_WATTS - powerwallWh;
+  Serial.printf("powerwall: %.0f Wh\n", powerwallWh);
+
+  showWasherStatus(solarW, targetW);
+  drawFree(solarW + powerwallWh - loadW);
 }

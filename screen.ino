@@ -5,25 +5,35 @@ void resetTextStyle() {
   d.setTextColor(GREEN);
 }
 
+const int BAR_HEIGHT = 24;
+
 void drawBattery() {
   auto& d = M5Cardputer.Display;
   int level = constrain((int)M5Cardputer.Power.getBatteryLevel(), 0, 100);
-  int left = d.width() - 52;
 
-  d.fillRect(left - 4, 0, 56, 34, BLACK);
-  d.setTextDatum(top_right);
+  d.fillRect(0, 0, d.width(), BAR_HEIGHT, WHITE);
+  d.setTextDatum(middle_right);
   d.setTextSize(2);
-  d.setTextColor(WHITE);
-  d.drawString(String(level) + "%", d.width() - 4, 4);
-  d.drawRect(left, 22, 48, 8, WHITE);
-  d.fillRect(left + 2, 24, 44 * level / 100, 4, level > 20 ? GREEN : RED);
+  d.setTextColor(BLACK);
+  d.drawString(String(level) + "%", d.width() - 4, BAR_HEIGHT / 2);
+  d.drawRect(d.width() - 88, 7, 34, 10, BLACK);
+  d.fillRect(d.width() - 86, 9, 30 * level / 100, 6, level > 20 ? DARKGREEN : RED);
+  resetTextStyle();
+}
+
+void drawFree(float freeW) {
+  auto& d = M5Cardputer.Display;
+  d.setTextDatum(middle_left);
+  d.setTextSize(2);
+  d.setTextColor(BLACK);
+  d.drawString("FREE " + String(max(freeW, 0.0f) / 1000, 1) + " kW", 4, BAR_HEIGHT / 2);
   resetTextStyle();
 }
 
 void clearScreen() {
   M5Cardputer.Display.fillScreen(BLACK);
   drawBattery();
-  M5Cardputer.Display.setCursor(0, 0);
+  M5Cardputer.Display.setCursor(0, BAR_HEIGHT + 4);
 }
 
 void connectWifi() {
@@ -73,14 +83,13 @@ void showMessage(const char* line1, const char* line2, int color) {
 void showRunNow() {
   auto& d = M5Cardputer.Display;
   int x = d.width() / 2;
-  d.fillScreen(GREEN);
-  drawBattery();
+  d.fillRect(0, BAR_HEIGHT, d.width(), d.height() - BAR_HEIGHT, GREEN);
   d.setTextDatum(middle_center);
   d.setTextColor(BLACK);
   d.setTextSize(3);
-  d.drawString("RUN WASHER", x, 55);
-  d.setTextSize(7);
-  d.drawString("NOW", x, 100);
+  d.drawString("RUN WASHER", x, 56);
+  d.setTextSize(6);
+  d.drawString("NOW", x, 101);
   resetTextStyle();
 }
 
@@ -98,9 +107,9 @@ void showRunAt(const struct tm& t) {
   d.setTextSize(2);
   d.drawString("RUN WASHER AT:", x, 46);
   d.setTextColor(YELLOW);
-  d.setTextSize(7);
-  d.drawString(clockText, x, 85);
+  d.setTextSize(5);
+  d.drawString(clockText, x, 82);
   d.setTextSize(2);
-  d.drawString(amPm, x, 124);
+  d.drawString(amPm, x, 118);
   resetTextStyle();
 }
