@@ -29,7 +29,6 @@ bool refreshTokens() {
 bool setupTokens() {
   prefs.begin("tesla");
 
-  // A new SEED_TOKEN in secrets.h replaces the stored refresh token.
   if (prefs.getString("seed", "") != SEED_TOKEN) {
     prefs.putString("seed", SEED_TOKEN);
     prefs.putString("refresh", SEED_TOKEN);
@@ -37,11 +36,9 @@ bool setupTokens() {
   return refreshTokens();
 }
 
-// GETs /energy_sites/<SITE_ID>/<path> into doc.
 bool fetchSite(const String& path, JsonDocument& doc) {
   if (accessToken.isEmpty() && !refreshTokens()) return false;
 
-  // The second attempt only happens after a 401.
   for (int attempt = 0; attempt < 2; attempt++) {
     WiFiClientSecure client;
     client.setCACert(ROOT_CA);

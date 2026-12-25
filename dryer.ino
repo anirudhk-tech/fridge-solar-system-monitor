@@ -1,13 +1,10 @@
 const float DRYER_WATTS = 5500;
 
-// Timestamps look like "YYYY-MM-DDTHH:MM..."
 int minuteOfDay(const char* timestamp) {
   String s = timestamp;
   return s.substring(11, 13).toInt() * 60 + s.substring(14, 16).toInt();
 }
 
-// Extends the line through the last two solar readings.
-// Returns -1 if it can't tell when targetW will be reached.
 float minutesUntil(float targetW) {
   JsonDocument doc;
   if (!fetchSite("calendar_history?kind=power&period=day&time_zone=America%2FChicago", doc))
@@ -37,9 +34,7 @@ void printRunTime(float minutesFromNow) {
 
   time_t eta = time(nullptr) + (time_t)(minutesFromNow * 60);
   localtime_r(&eta, &t);
-  char buf[12];
-  strftime(buf, sizeof(buf), "%I:%M %p", &t);
-  d.printf("RUN DRYER AT: %s\n", buf);
+  showRunAt(t);
 }
 
 void showDryerAdvice() {
@@ -58,8 +53,7 @@ void showDryerAdvice() {
   float targetW = DRYER_WATTS + loadW;
 
   if (solarW >= targetW) {
-    d.setTextColor(GREEN);
-    d.println("RUN DRYER NOW");
+    showRunNow();
     return;
   }
 
