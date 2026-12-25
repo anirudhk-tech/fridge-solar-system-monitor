@@ -1,4 +1,2 @@
+assets/
 secrets.h
-ca.pem
-private-key.pem
-tokens.json
