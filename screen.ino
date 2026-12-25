@@ -42,36 +42,49 @@ void resetTextStyle() {
   d.setTextColor(GREEN);
 }
 
-void showRunNow() {
+void showRow(int top, const String& name, float minutes) {
   auto& d = M5Cardputer.Display;
   int x = d.width() / 2;
-  d.fillScreen(GREEN);
-  d.setTextColor(BLACK);
+  int labelY = top + 12;
+  int valueY = top + 45;
   d.setTextDatum(middle_center);
-  d.setTextSize(4);
-  d.drawString("RUN DRYER", x, 40);
-  d.setTextSize(7);
-  d.drawString("NOW", x, 95);
-  resetTextStyle();
-}
+  d.setTextSize(2);
 
-void showRunAt(const struct tm& t) {
+  if (minutes == RUN_NOW) {
+    d.fillRect(0, top, d.width(), 67, GREEN);
+    d.setTextColor(BLACK);
+    d.drawString(name, x, labelY);
+    d.setTextSize(5);
+    d.drawString("NOW", x, valueY);
+    return;
+  }
+
+  d.setTextColor(WHITE);
+  if (minutes < 0) {
+    d.drawString(name, x, labelY);
+    d.setTextSize(5);
+    d.drawString("WAIT", x, valueY);
+    return;
+  }
+
+  d.drawString(name + " AT:", x, labelY);
+  d.setTextColor(YELLOW);
+
+  struct tm t;
+  if (!getLocalTime(&t)) {
+    d.drawString("UNABLE TO READ TIME", x, valueY);
+    return;
+  }
+
+  time_t eta = time(nullptr) + (time_t)(minutes * 60);
+  localtime_r(&eta, &t);
   char clockText[6];
   char amPm[3];
   strftime(clockText, sizeof(clockText), "%I:%M", &t);
   strftime(amPm, sizeof(amPm), "%p", &t);
 
-  auto& d = M5Cardputer.Display;
-  int x = d.width() / 2;
-  clearScreen();
-  d.setTextDatum(middle_center);
-  d.setTextColor(WHITE);
+  d.setTextSize(5);
+  d.drawString(clockText, x - 16, valueY);
   d.setTextSize(2);
-  d.drawString("RUN DRYER AT:", x, 18);
-  d.setTextColor(YELLOW);
-  d.setTextSize(7);
-  d.drawString(clockText, x, 66);
-  d.setTextSize(3);
-  d.drawString(amPm, x, 115);
-  resetTextStyle();
+  d.drawString(amPm, x + 79, valueY);
 }

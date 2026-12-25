@@ -1,4 +1,6 @@
 const float DRYER_WATTS = 1000;
+const float WASHING_MACHINE_WATTS = 1000;
+const float RUN_NOW = -2;
 
 int minuteOfDay(const char* timestamp) {
   String s = timestamp;
@@ -27,17 +29,8 @@ float minutesUntil(float targetW) {
   return max(minutes, 0.0f);
 }
 
-void printRunTime(float minutesFromNow) {
-  auto& d = M5Cardputer.Display;
-  struct tm t;
-  if (!getLocalTime(&t)) {
-    d.println("UNABLE TO READ TIME");
-    return;
-  }
-
-  time_t eta = time(nullptr) + (time_t)(minutesFromNow * 60);
-  localtime_r(&eta, &t);
-  showRunAt(t);
+float minutesToRun(float solarW, float targetW) {
+  return solarW >= targetW ? RUN_NOW : minutesUntil(targetW);
 }
 
 void showDryerAdvice() {
@@ -53,17 +46,13 @@ void showDryerAdvice() {
 
   float solarW = doc["response"]["solar_power"];
   float loadW = doc["response"]["load_power"];
-  float targetW = DRYER_WATTS + loadW;
+  float washerTargetW = loadW + WASHING_MACHINE_WATTS;
+  float dryerTargetW = washerTargetW + DRYER_WATTS;
 
-  if (solarW >= targetW) {
-    showRunNow();
-    return;
-  }
+  float washerMinutes = minutesToRun(solarW, washerTargetW);
+  float dryerMinutes = minutesToRun(solarW, dryerTargetW);
 
-  float minutes = minutesUntil(targetW);
-  if (minutes < 0) {
-    d.println("WAIT");
-  } else {
-    printRunTime(minutes);
-  }
+  showRow(0, "RUN WASHER", washerMinutes);
+  showRow(68, "RUN DRYER", dryerMinutes);
+  resetTextStyle();
 }
