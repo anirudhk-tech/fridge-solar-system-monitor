@@ -1,4 +1,5 @@
 const float WASHING_MACHINE_WATTS = 1000;
+const float POWERWALL_CAPACITY_WH = 13500;
 
 int minuteOfDay(const char* timestamp) {
   String s = timestamp;
@@ -61,9 +62,11 @@ void showWasherAdvice() {
 
   float solarW = doc["response"]["solar_power"];
   float loadW = doc["response"]["load_power"];
-  float powerwallWh = doc["response"]["energy_left"];
+  float chargePct = doc["response"]["percentage_charged"];
+  Serial.printf("solar_power=%.0f load_power=%.0f percentage_charged=%.1f\n",
+                solarW, loadW, chargePct);
+  float powerwallWh = max(0.0f, chargePct - 30) / 100 * POWERWALL_CAPACITY_WH;
   float targetW = loadW + WASHING_MACHINE_WATTS - powerwallWh;
-  Serial.printf("powerwall: %.0f Wh\n", powerwallWh);
 
   showWasherStatus(solarW, targetW);
   drawFree(solarW + powerwallWh - loadW);
