@@ -1,4 +1,4 @@
-const float DRYER_WATTS = 5500;
+const float DRYER_WATTS = 1000;
 
 int minuteOfDay(const char* timestamp) {
   String s = timestamp;
