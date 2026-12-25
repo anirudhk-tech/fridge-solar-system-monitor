@@ -7,38 +7,14 @@
 #include "secrets.h"
 
 Preferences prefs;
-String access_token;
-
-void clearScreen() {
-    d.fillScreen(BLACK);
-    d.setCursor(0, 0);
-}
-
-void setupPrefs() {
-    clearScreen();
-    auto& d = M5Cardputer.Display;
-
-    prefs.begin("tesla");
-    if (prefs.getString("seed", "") != SEED_TOKEN) {
-      prefs.putString("seed", SEED_TOKEN);
-      prefs.putString("refresh", SEED_TOKEN);
-    }
-
-    if (refreshTokens()) {
-        d.setTextColor(GREEN);
-        d.println("Grid password OK.")
-    } else {
-        d.setTextColor(RED);
-        d.println("Missing grid password.");
-    }
-}
+String accessToken;
 
 void connect() {
     clearScreen();
     auto& d = M5Cardputer.Display;
     d.setRotation(1);
     d.setTextSize(2);
-    M5Cardputer.Display.setTextColor(WHITE);
+    d.setTextColor(WHITE);
 
     d.println("Connecting");
 
@@ -69,6 +45,9 @@ bool refreshTokens() {
   String body = String("grant_type=refresh_token&client_id=") + CLIENT_ID +
                 "&refresh_token=" + prefs.getString("refresh", SEED_TOKEN);
   int code = http.POST(body);
+  char err[128];
+  int e = client.lastError(err, sizeof(err));
+  Serial.printf("TLS %d: %s\n", e, err);
   Serial.printf("refresh: %d\n", code);
 
   JsonDocument doc;
@@ -81,12 +60,38 @@ bool refreshTokens() {
   return ok;
 }
 
+void clearScreen() {
+    auto& d = M5Cardputer.Display;
+    d.fillScreen(BLACK);
+    d.setCursor(0, 0);
+}
+
+void setupPrefs() {
+    clearScreen();
+    auto& d = M5Cardputer.Display;
+
+    prefs.begin("tesla");
+    if (prefs.getString("seed", "") != SEED_TOKEN) {
+      prefs.putString("seed", SEED_TOKEN);
+      prefs.putString("refresh", SEED_TOKEN);
+    }
+
+    if (refreshTokens()) {
+        d.setTextColor(GREEN);
+        d.println("Tokens OK.");
+    } else {
+        d.setTextColor(RED);
+        d.println("Missing tokens.");
+    }
+}
+
 void setup() {
     auto cfg = M5.config();
     Serial.begin(115200);
     M5Cardputer.begin();
 
     connect();
+    delay(2);
     setupPrefs();
 }
 
