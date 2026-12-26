@@ -135,7 +135,7 @@ void showRunNow() {
   resetTextStyle();
 }
 
-void showRunOnGrid(const struct tm& t) {
+void showRunOnGrid(const struct tm& t, bool isToday) {
   char clockText[9];
   strftime(clockText, sizeof(clockText), "%I:%M %p", &t);
   auto& d = M5Cardputer.Display;
@@ -147,12 +147,11 @@ void showRunOnGrid(const struct tm& t) {
   d.fillRect(x - 18, 44, 37, 15, BLACK);
   d.setTextDatum(middle_center);
   d.setTextColor(BLACK);
-  d.setTextSize(3);
-  d.drawString("RUN WASHER", x, 76);
-  d.setTextSize(1.5);
-  d.drawString("Solar power won't be", x, 102);
-  String until = clockText[0] == '0' ? clockText + 1 : clockText;
-  d.drawString("enough until " + until, x, 119);
+  d.setTextSize(2);
+  d.drawString("RUN WASHER ON GRID", x, 74);
+  d.drawString("Cloudy day today.", x, 98);
+  String eta = clockText[0] == '0' ? clockText + 1 : clockText;
+  d.drawString("ETA: " + (isToday ? eta : String("tomorrow")), x, 122);
   resetTextStyle();
 }
 
