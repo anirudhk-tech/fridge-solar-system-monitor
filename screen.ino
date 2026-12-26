@@ -148,11 +148,11 @@ void showRunOnGrid(const struct tm& t) {
   d.setTextDatum(middle_center);
   d.setTextColor(BLACK);
   d.setTextSize(3);
-  d.drawString("RUN WASHER", x, 72);
-  d.setTextSize(2);
-  d.drawString("Solar power won't be", x, 93);
-  d.drawString("enough until", x, 110);
-  d.drawString(clockText[0] == '0' ? clockText + 1 : clockText, x, 127);
+  d.drawString("RUN WASHER", x, 76);
+  d.setTextSize(1.5);
+  d.drawString("Solar power won't be", x, 102);
+  String until = clockText[0] == '0' ? clockText + 1 : clockText;
+  d.drawString("enough until " + until, x, 119);
   resetTextStyle();
 }
 
