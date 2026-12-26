@@ -1,5 +1,6 @@
 const float WASHING_MACHINE_WATTS = 1000;
 const float POWERWALL_CAPACITY_WH = 13500;
+const float MAX_WAIT_MINUTES = 4 * 60;
 
 int minuteOfDay(const char* timestamp) {
   String s = timestamp;
@@ -72,6 +73,10 @@ void showWasherStatus(float solarW, float targetW) {
 
   time_t eta = time(nullptr) + (time_t)(response.minutes * 60);
   localtime_r(&eta, &t);
+  if (response.minutes > MAX_WAIT_MINUTES) {
+    showRunOnGrid(t);
+    return;
+  }
   showRunAt(t);
 }
 

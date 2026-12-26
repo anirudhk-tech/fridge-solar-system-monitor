@@ -135,6 +135,27 @@ void showRunNow() {
   resetTextStyle();
 }
 
+void showRunOnGrid(const struct tm& t) {
+  char clockText[9];
+  strftime(clockText, sizeof(clockText), "%I:%M %p", &t);
+  auto& d = M5Cardputer.Display;
+  int x = d.width() / 2;
+  d.fillRect(0, BAR_HEIGHT, d.width(), d.height() - BAR_HEIGHT, YELLOW);
+  d.fillCircle(x - 18, 47, 11, BLACK);
+  d.fillCircle(x, 40, 15, BLACK);
+  d.fillCircle(x + 18, 47, 11, BLACK);
+  d.fillRect(x - 18, 44, 37, 15, BLACK);
+  d.setTextDatum(middle_center);
+  d.setTextColor(BLACK);
+  d.setTextSize(3);
+  d.drawString("RUN WASHER", x, 72);
+  d.setTextSize(2);
+  d.drawString("Solar power won't be", x, 93);
+  d.drawString("enough until", x, 110);
+  d.drawString(clockText[0] == '0' ? clockText + 1 : clockText, x, 127);
+  resetTextStyle();
+}
+
 void showRunAt(const struct tm& t) {
   char clockText[6];
   char amPm[3];
