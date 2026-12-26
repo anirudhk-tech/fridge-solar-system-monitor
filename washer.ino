@@ -72,10 +72,9 @@ void showWasherStatus(float solarW, float targetW) {
   }
 
   time_t eta = time(nullptr) + (time_t)(response.minutes * 60);
-  int today = t.tm_yday;
   localtime_r(&eta, &t);
   if (response.minutes > MAX_WAIT_MINUTES) {
-    showRunOnGrid(t, t.tm_yday == today);
+    showRunOnGrid();
     return;
   }
   showRunAt(t);

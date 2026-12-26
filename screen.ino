@@ -135,23 +135,30 @@ void showRunNow() {
   resetTextStyle();
 }
 
-void showRunOnGrid(const struct tm& t, bool isToday) {
-  char clockText[9];
-  strftime(clockText, sizeof(clockText), "%I:%M %p", &t);
+void showRunOnGrid() {
   auto& d = M5Cardputer.Display;
   int x = d.width() / 2;
   d.fillRect(0, BAR_HEIGHT, d.width(), d.height() - BAR_HEIGHT, YELLOW);
-  d.fillCircle(x - 18, 47, 11, BLACK);
-  d.fillCircle(x, 40, 15, BLACK);
-  d.fillCircle(x + 18, 47, 11, BLACK);
-  d.fillRect(x - 18, 44, 37, 15, BLACK);
+
+  int sunX = x + 10, sunY = 42;
+  d.fillCircle(sunX, sunY, 10, ORANGE);
+  for (int i = 0; i < 8; i++) {
+    float a = i * PI / 4;
+    d.drawWideLine(sunX + 13 * cos(a), sunY + 13 * sin(a),
+                   sunX + 17 * cos(a), sunY + 17 * sin(a), 1.5, ORANGE);
+  }
+  d.fillCircle(x - 18, 54, 9, BLACK);
+  d.fillCircle(x - 5, 49, 12, BLACK);
+  d.fillCircle(x + 9, 54, 9, BLACK);
+  d.fillRect(x - 18, 50, 28, 14, BLACK);
+
   d.setTextDatum(middle_center);
   d.setTextColor(BLACK);
+  d.setTextSize(3);
+  d.drawString("RUN WASHER", x, 77);
+  d.drawString("ON GRID", x, 102);
   d.setTextSize(2);
-  d.drawString("RUN WASHER ON GRID", x, 74);
-  d.drawString("Cloudy day today.", x, 98);
-  String eta = clockText[0] == '0' ? clockText + 1 : clockText;
-  d.drawString("ETA: " + (isToday ? eta : String("tomorrow")), x, 122);
+  d.drawString("Cloudy day today.", x, 125);
   resetTextStyle();
 }
 
