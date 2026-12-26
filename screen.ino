@@ -80,6 +80,19 @@ void showMessage(const char* line1, const char* line2, int color) {
   resetTextStyle();
 }
 
+void showNoSolar() {
+  auto& d = M5Cardputer.Display;
+  clearScreen();
+  d.fillCircle(54, 79, 18, WHITE);
+  d.fillCircle(63, 72, 16, BLACK);
+  d.setTextDatum(middle_left);
+  d.setTextSize(2);
+  d.setTextColor(WHITE);
+  d.drawString("No solar", 84, 67);
+  d.drawString("production", 84, 91);
+  resetTextStyle();
+}
+
 void showRunNow() {
   auto& d = M5Cardputer.Display;
   int x = d.width() / 2;

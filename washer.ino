@@ -6,14 +6,30 @@ int minuteOfDay(const char* timestamp) {
   return s.substring(11, 13).toInt() * 60 + s.substring(14, 16).toInt();
 }
 
-float minutesUntil(float targetW) {
+struct MinutesUntilResponse {
+    float code;
+    float minutes;
+}
+
+enum class MinutesUntilMessage {
+    APINotReacable,
+    InsufficientHistroy,
+    NoSolar,
+    Ok
+};
+
+float minutesUntil(float targetW): MinutesUntilResponse {
   JsonDocument doc;
-  if (!fetchSite("calendar_history?kind=power&period=day&time_zone=America%2FChicago", doc))
-    return -1;
+  if (!fetchSite("calendar_history?kind=power&period=day&time_zone=America%2FChicago", doc)) {
+      return {MinutesUntilMessage::APINotReacable, 0};
+  }
 
   JsonArray s = doc["response"]["time_series"];
   int end = (int)s.size() - 1;
-  if (end < 12) return -1;
+  if (end < 12) {
+    Serial.printf("minutesUntil: end=%d, not enough history\n", end);
+    return {MinutesUntilMessage::InsufficientHistroy, 0};
+  }
 
   float older = 0, recent = 0;
   for (int i = 0; i < 6; i++) {
@@ -22,10 +38,17 @@ float minutesUntil(float targetW) {
   }
 
   float rate = (recent - older) / 30;
-  if (rate <= 0) return -1;
+  float minutes;
 
-  float minutes = (targetW - recent) / rate;
-  return max(minutes, 0.0f);
+  if (rate > 0) {
+      minutes = max((targetW - recent) / rate, 0.0f)
+  } else {
+      return {MinutesUntilMessage::NoSolar, 0};
+  }
+
+  Serial.printf("minutesUntil: end=%d older=%.0f recent=%.0f rate=%.2f targetW=%.0f minutes=%.1f\n",
+                end, older, recent, rate, targetW, minutes);
+  return {MinutesUntilMessage::Ok, minutes};
 }
 
 void showWasherStatus(float solarW, float targetW) {
