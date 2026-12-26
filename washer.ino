@@ -6,19 +6,7 @@ int minuteOfDay(const char* timestamp) {
   return s.substring(11, 13).toInt() * 60 + s.substring(14, 16).toInt();
 }
 
-struct MinutesUntilResponse {
-    float code;
-    float minutes;
-}
-
-enum class MinutesUntilMessage {
-    APINotReacable,
-    InsufficientHistroy,
-    NoSolar,
-    Ok
-};
-
-float minutesUntil(float targetW): MinutesUntilResponse {
+MinutesUntilResponse minutesUntil(float targetW) {
   JsonDocument doc;
   if (!fetchSite("calendar_history?kind=power&period=day&time_zone=America%2FChicago", doc)) {
       return {MinutesUntilMessage::APINotReacable, 0};
@@ -41,7 +29,7 @@ float minutesUntil(float targetW): MinutesUntilResponse {
   float minutes;
 
   if (rate > 0) {
-      minutes = max((targetW - recent) / rate, 0.0f)
+      minutes = max((targetW - recent) / rate, 0.0f);
   } else {
       return {MinutesUntilMessage::NoSolar, 0};
   }
@@ -57,10 +45,23 @@ void showWasherStatus(float solarW, float targetW) {
     return;
   }
 
-  float minutes = minutesUntil(targetW);
-  if (minutes < 0) {
-    showMessage("WAIT", "", WHITE);
-    return;
+  MinutesUntilResponse response = minutesUntil(targetW);
+  switch (response.code) {
+    case MinutesUntilMessage::APINotReacable:
+      showApiError();
+      return;
+    case MinutesUntilMessage::InsufficientHistroy:
+      showNoHistory();
+      return;
+    case MinutesUntilMessage::NoSolar:
+      if (solarW < 100) {
+        showNightTime();
+      } else {
+        showLowProduction();
+      }
+      return;
+    case MinutesUntilMessage::Ok:
+      break;
   }
 
   struct tm t;
@@ -69,7 +70,7 @@ void showWasherStatus(float solarW, float targetW) {
     return;
   }
 
-  time_t eta = time(nullptr) + (time_t)(minutes * 60);
+  time_t eta = time(nullptr) + (time_t)(response.minutes * 60);
   localtime_r(&eta, &t);
   showRunAt(t);
 }

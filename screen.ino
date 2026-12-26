@@ -80,17 +80,46 @@ void showMessage(const char* line1, const char* line2, int color) {
   resetTextStyle();
 }
 
-void showNoSolar() {
+void showStatusText(const char* line1, const char* line2) {
   auto& d = M5Cardputer.Display;
   clearScreen();
-  d.fillCircle(54, 79, 18, WHITE);
-  d.fillCircle(63, 72, 16, BLACK);
   d.setTextDatum(middle_left);
   d.setTextSize(2);
   d.setTextColor(WHITE);
-  d.drawString("No solar", 84, 67);
-  d.drawString("production", 84, 91);
+  d.drawString(line1, 84, 67);
+  d.drawString(line2, 84, 91);
   resetTextStyle();
+}
+
+void showNightTime() {
+  auto& d = M5Cardputer.Display;
+  showStatusText("Night", "Time");
+  d.fillCircle(54, 79, 18, WHITE);
+  d.fillCircle(63, 72, 16, BLACK);
+}
+
+void showLowProduction() {
+  auto& d = M5Cardputer.Display;
+  showStatusText("Production", "Rate Low");
+  d.fillCircle(42, 83, 11, LIGHTGREY);
+  d.fillCircle(54, 75, 15, LIGHTGREY);
+  d.fillCircle(66, 83, 11, LIGHTGREY);
+  d.fillRect(42, 83, 25, 12, LIGHTGREY);
+}
+
+void showApiError() {
+  auto& d = M5Cardputer.Display;
+  showStatusText("API", "Error");
+  d.fillTriangle(54, 60, 34, 96, 74, 96, RED);
+  d.fillRect(52, 72, 5, 13, WHITE);
+  d.fillRect(52, 88, 5, 5, WHITE);
+}
+
+void showNoHistory() {
+  auto& d = M5Cardputer.Display;
+  showStatusText("Not Enough", "History");
+  d.fillTriangle(40, 61, 68, 61, 54, 79, YELLOW);
+  d.fillTriangle(54, 79, 40, 97, 68, 97, YELLOW);
 }
 
 void showRunNow() {

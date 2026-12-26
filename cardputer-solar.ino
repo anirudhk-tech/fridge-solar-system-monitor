@@ -6,6 +6,18 @@
 #include <Preferences.h>
 #include "secrets.h"
 
+enum class MinutesUntilMessage {
+  APINotReacable,
+  InsufficientHistroy,
+  NoSolar,
+  Ok
+};
+
+struct MinutesUntilResponse {
+  MinutesUntilMessage code;
+  float minutes;
+};
+
 const unsigned long REFRESH_MS = 10UL * 60 * 1000;  // 5 min
 
 void setup() {
